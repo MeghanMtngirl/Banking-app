@@ -1,0 +1,45 @@
+package service;
+
+import model.Account;
+import repository.AccountRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class AccountService {
+	@Autowired
+	private AccountRepository accountRepository;
+
+	public List<Account> getAllAccounts() {
+		return accountRepository.findAll();
+	}
+
+	public Optional<Account> getAccountById(Long id) {
+		return accountRepository.findById(id);
+	}
+
+	public Account saveAccount(Account account) {
+		return accountRepository.save(account);
+	}
+
+//the :: double colon, calls a method by name using the class name
+	public Account updateAccount(Long id, Account updatedAccount) {
+	    return accountRepository.findById(id)
+	        .map(account -> {
+	        	account.setName(updatedAccount.getName());
+	        	account.setEmail(updatedAccount.getEmail());
+	        	account.setBalance(updatedAccount.getBalance());
+	            return account; // Return the modified object
+	        })
+	     // Pass the result to save here due to an error
+	        .map(accountRepository::save) 
+	        .orElse(null);
+	}
+
+	public void deleteAccount(Long id) {
+		accountRepository.deleteById(id);
+	}
+}
